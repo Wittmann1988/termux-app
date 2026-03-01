@@ -121,6 +121,17 @@
 
 
 
+    <!-- Termux RemoteControlService -->
+    <string name="error_remote_control_service_invalid_intent_action">Invalid intent action to RemoteControlService: `%1$s`</string>
+    <string name="error_remote_control_service_mandatory_extra_missing">Mandatory extra missing to RemoteControlService: \"%1$s\"</string>
+    <string name="error_remote_control_service_invalid_command">Invalid remote control command: `%1$s`</string>
+    <string name="error_remote_control_service_termux_service_not_running">&TERMUX_APP_NAME; service is not running</string>
+    <string name="error_remote_control_service_session_not_found_by_handle">No session found with handle: `%1$s`</string>
+    <string name="error_remote_control_service_session_not_found_by_index">No session found at index: %1$d</string>
+    <string name="error_remote_control_service_no_session_identifier">No session identifier provided. Pass either session_index or session_handle.</string>
+
+
+
     <!-- Termux File Receiver -->
     <string name="title_file_received">Save file in ~/downloads/</string>
     <string name="action_file_received_edit">Edit</string>

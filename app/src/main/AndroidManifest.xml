@@ -207,6 +207,15 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name=".app.RemoteControlService"
+            android:exported="true"
+            android:permission="${TERMUX_PACKAGE_NAME}.permission.RUN_COMMAND">
+            <intent-filter>
+                <action android:name="${TERMUX_PACKAGE_NAME}.REMOTE_CONTROL" />
+            </intent-filter>
+        </service>
+
 
         <!-- This (or rather, value 2.1 or higher) is needed to make the Samsung Galaxy S8 mark the
         app with "This app is optimized to run in full screen." -->

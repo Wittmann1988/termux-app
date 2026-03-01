@@ -850,6 +850,13 @@ public final class TermuxConstants {
     /** Termux app unique notification id used by {@link TERMUX_APP.RUN_COMMAND_SERVICE} */
     public static final int TERMUX_RUN_COMMAND_NOTIFICATION_ID = 1338;
 
+    /** Termux app notification channel id used by {@link TERMUX_APP.REMOTE_CONTROL_SERVICE} */
+    public static final String TERMUX_REMOTE_CONTROL_NOTIFICATION_CHANNEL_ID = "termux_remote_control_notification_channel";
+    /** Termux app notification channel name used by {@link TERMUX_APP.REMOTE_CONTROL_SERVICE} */
+    public static final String TERMUX_REMOTE_CONTROL_NOTIFICATION_CHANNEL_NAME = TermuxConstants.TERMUX_APP_NAME + " RemoteControlService";
+    /** Termux app unique notification id used by {@link TERMUX_APP.REMOTE_CONTROL_SERVICE} */
+    public static final int TERMUX_REMOTE_CONTROL_NOTIFICATION_ID = 1340;
+
     /** Termux app notification channel id used for plugin command errors */
     public static final String TERMUX_PLUGIN_COMMAND_ERRORS_NOTIFICATION_CHANNEL_ID = "termux_plugin_command_errors_notification_channel";
     /** Termux app notification channel name used for plugin command errors */
@@ -1186,6 +1193,59 @@ public final class TermuxConstants {
             public static final String EXTRA_RESULT_FILES_SUFFIX = TERMUX_PACKAGE_NAME + ".RUN_COMMAND_RESULT_FILES_SUFFIX"; // Default: "com.termux.RUN_COMMAND_RESULT_FILES_SUFFIX"
 
         }
+
+
+        /**
+         * Termux app remote control service to receive control commands sent by 3rd party apps.
+         * This allows external apps to manage terminal sessions (list, create, close, send input,
+         * get output) via intents.
+         */
+        public static final class REMOTE_CONTROL_SERVICE {
+
+            /** Intent action to execute a remote control command with REMOTE_CONTROL_SERVICE */
+            public static final String ACTION_REMOTE_CONTROL = TERMUX_PACKAGE_NAME + ".REMOTE_CONTROL"; // Default: "com.termux.REMOTE_CONTROL"
+
+            /** Intent {@code String} extra for the remote control action to perform.
+             * Valid values: "list_sessions", "get_session_info", "create_session", "close_session",
+             * "send_input", "set_session" */
+            public static final String EXTRA_COMMAND = TERMUX_PACKAGE_NAME + ".REMOTE_CONTROL_COMMAND"; // Default: "com.termux.REMOTE_CONTROL_COMMAND"
+
+            /** Intent {@code int} extra for the index of the session to operate on */
+            public static final String EXTRA_SESSION_INDEX = TERMUX_PACKAGE_NAME + ".REMOTE_CONTROL_SESSION_INDEX"; // Default: "com.termux.REMOTE_CONTROL_SESSION_INDEX"
+
+            /** Intent {@code String} extra for the handle (UUID) of the session to operate on */
+            public static final String EXTRA_SESSION_HANDLE = TERMUX_PACKAGE_NAME + ".REMOTE_CONTROL_SESSION_HANDLE"; // Default: "com.termux.REMOTE_CONTROL_SESSION_HANDLE"
+
+            /** Intent {@code String} extra for text input to send to a session */
+            public static final String EXTRA_INPUT = TERMUX_PACKAGE_NAME + ".REMOTE_CONTROL_INPUT"; // Default: "com.termux.REMOTE_CONTROL_INPUT"
+
+            /** Intent {@code String} extra for the name to assign to a new session */
+            public static final String EXTRA_SESSION_NAME = TERMUX_PACKAGE_NAME + ".REMOTE_CONTROL_SESSION_NAME"; // Default: "com.termux.REMOTE_CONTROL_SESSION_NAME"
+
+            /** Intent {@code Parcelable} extra for the pending intent that should be sent with the result */
+            public static final String EXTRA_PENDING_INTENT = TERMUX_PACKAGE_NAME + ".REMOTE_CONTROL_PENDING_INTENT"; // Default: "com.termux.REMOTE_CONTROL_PENDING_INTENT"
+
+
+            /** Remote control command value to list all terminal sessions */
+            public static final String COMMAND_LIST_SESSIONS = "list_sessions";
+            /** Remote control command value to get info about a specific session */
+            public static final String COMMAND_GET_SESSION_INFO = "get_session_info";
+            /** Remote control command value to create a new terminal session */
+            public static final String COMMAND_CREATE_SESSION = "create_session";
+            /** Remote control command value to close a terminal session */
+            public static final String COMMAND_CLOSE_SESSION = "close_session";
+            /** Remote control command value to send input text to a terminal session */
+            public static final String COMMAND_SEND_INPUT = "send_input";
+            /** Remote control command value to switch the active terminal session */
+            public static final String COMMAND_SET_SESSION = "set_session";
+
+            /** Result {@code String} extra key for JSON result data */
+            public static final String EXTRA_RESULT = TERMUX_PACKAGE_NAME + ".REMOTE_CONTROL_RESULT"; // Default: "com.termux.REMOTE_CONTROL_RESULT"
+            /** Result {@code int} extra key for result code (0 = success) */
+            public static final String EXTRA_RESULT_CODE = TERMUX_PACKAGE_NAME + ".REMOTE_CONTROL_RESULT_CODE"; // Default: "com.termux.REMOTE_CONTROL_RESULT_CODE"
+
+        }
+
     }
 
 

@@ -105,6 +105,9 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
     /** If the user has executed the {@link TERMUX_SERVICE#ACTION_STOP_SERVICE} intent. */
     boolean mWantsToStop = false;
 
+    /** Static reference to the running instance for same-process access by other services. */
+    private static TermuxService sRunningInstance;
+
     private static final String LOG_TAG = "TermuxService";
 
     @Override
@@ -116,6 +119,8 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
         mProperties = TermuxAppSharedProperties.getProperties();
 
         mShellManager = TermuxShellManager.getShellManager();
+
+        sRunningInstance = this;
 
         runStartForeground();
 
@@ -178,6 +183,8 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
         TermuxShellManager.onAppExit(this);
 
         SystemEventReceiver.unregisterPackageUpdateEvents(this);
+
+        sRunningInstance = null;
 
         runStopForeground();
     }
@@ -868,6 +875,13 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
         TermuxAppSharedPreferences preferences = TermuxAppSharedPreferences.build(this);
         if (preferences == null) return;
         preferences.setCurrentSession(terminalSession.mHandle);
+    }
+
+    /**
+     * Get the running instance of TermuxService. Only valid for same-process callers.
+     */
+    public static TermuxService getRunningInstance() {
+        return sRunningInstance;
     }
 
     public synchronized boolean isTermuxSessionsEmpty() {
