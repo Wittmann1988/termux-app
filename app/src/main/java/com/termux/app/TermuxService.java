@@ -8,6 +8,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
+import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Binder;
 import android.os.Build;
@@ -786,6 +787,25 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
 
 
 
+    /** Get the device's WiFi IP address, or null if not connected. */
+    @SuppressLint("DefaultLocale")
+    private String getWifiIpAddress() {
+        try {
+            WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            if (wifiManager == null) return null;
+            WifiInfo wifiInfo = wifiManager.getConnectionInfo();
+            if (wifiInfo == null) return null;
+            int ipInt = wifiInfo.getIpAddress();
+            if (ipInt == 0) return null;
+            return String.format("%d.%d.%d.%d",
+                (ipInt & 0xff), (ipInt >> 8 & 0xff),
+                (ipInt >> 16 & 0xff), (ipInt >> 24 & 0xff));
+        } catch (Exception e) {
+            Logger.logStackTraceWithMessage(LOG_TAG, "Failed to get WiFi IP address", e);
+            return null;
+        }
+    }
+
     private Notification buildNotification() {
         Resources res = getResources();
 
@@ -803,7 +823,13 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
         }
 
         final boolean wakeLockHeld = mWakeLock != null;
-        if (wakeLockHeld) notificationText += " (wake lock held)";
+        if (wakeLockHeld) {
+            notificationText += " (wake lock held)";
+            String wifiIp = getWifiIpAddress();
+            if (wifiIp != null) {
+                notificationText += "\nSSH: ssh -p 8022 " + wifiIp;
+            }
+        }
 
 
         // Set notification priority

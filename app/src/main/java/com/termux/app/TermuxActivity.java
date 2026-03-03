@@ -181,6 +181,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     private static final int CONTEXT_MENU_SELECT_URL_ID = 0;
     private static final int CONTEXT_MENU_SHARE_TRANSCRIPT_ID = 1;
     private static final int CONTEXT_MENU_SHARE_SELECTED_TEXT = 10;
+    private static final int CONTEXT_MENU_SSH_SETUP_ID = 11;
     private static final int CONTEXT_MENU_AUTOFILL_ID = 2;
     private static final int CONTEXT_MENU_RESET_TERMINAL_ID = 3;
     private static final int CONTEXT_MENU_KILL_PROCESS_ID = 4;
@@ -650,6 +651,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         menu.add(Menu.NONE, CONTEXT_MENU_KILL_PROCESS_ID, Menu.NONE, getResources().getString(R.string.action_kill_process, getCurrentSession().getPid())).setEnabled(currentSession.isRunning());
         menu.add(Menu.NONE, CONTEXT_MENU_STYLING_ID, Menu.NONE, R.string.action_style_terminal);
         menu.add(Menu.NONE, CONTEXT_MENU_TOGGLE_KEEP_SCREEN_ON, Menu.NONE, R.string.action_toggle_keep_screen_on).setCheckable(true).setChecked(mPreferences.shouldKeepScreenOn());
+        menu.add(Menu.NONE, CONTEXT_MENU_SSH_SETUP_ID, Menu.NONE, R.string.action_ssh_setup);
         menu.add(Menu.NONE, CONTEXT_MENU_HELP_ID, Menu.NONE, R.string.action_open_help);
         menu.add(Menu.NONE, CONTEXT_MENU_SETTINGS_ID, Menu.NONE, R.string.action_open_settings);
         menu.add(Menu.NONE, CONTEXT_MENU_REPORT_ID, Menu.NONE, R.string.action_report_issue);
@@ -690,6 +692,9 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
                 return true;
             case CONTEXT_MENU_TOGGLE_KEEP_SCREEN_ON:
                 toggleKeepScreenOn();
+                return true;
+            case CONTEXT_MENU_SSH_SETUP_ID:
+                runSshSetup();
                 return true;
             case CONTEXT_MENU_HELP_ID:
                 ActivityUtils.startActivity(this, new Intent(this, HelpActivity.class));
@@ -750,6 +755,32 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
                 .setNegativeButton(android.R.string.cancel, null).show();
         }
     }
+    /** Run SSH setup: install openssh, configure password, start sshd, and show connection info. */
+    private void runSshSetup() {
+        TerminalSession session = getCurrentSession();
+        if (session == null) return;
+
+        String sshSetupScript =
+            "echo '=== Termux SSH Setup ===' && " +
+            "pkg install -y openssh 2>/dev/null && " +
+            "echo '' && " +
+            "echo 'Set a password for SSH login:' && " +
+            "passwd && " +
+            "sshd && " +
+            "echo '' && " +
+            "echo '=== SSH Server Running ===' && " +
+            "echo \"User: $(whoami)\" && " +
+            "echo 'Port: 8022' && " +
+            "IP=$(ip -4 addr show wlan0 2>/dev/null | grep -oP 'inet \\K[0-9.]+' || echo 'unknown') && " +
+            "echo \"IP: $IP\" && " +
+            "echo '' && " +
+            "echo \"Connect from PC:  ssh -p 8022 $(whoami)@$IP\" && " +
+            "echo '========================'\n";
+
+        byte[] bytes = sshSetupScript.getBytes();
+        session.write(bytes, 0, bytes.length);
+    }
+
     private void toggleKeepScreenOn() {
         if (mTerminalView.getKeepScreenOn()) {
             mTerminalView.setKeepScreenOn(false);
